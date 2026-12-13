@@ -24,5 +24,11 @@ func run() error {
 
 	log.Println("Successfully connected to PostgreSQL")
 
+	if err := database.InitSchema(db); err != nil {
+		return err
+	}
+
+	log.Println("Database schema initialized")
+
 	return nil
 }

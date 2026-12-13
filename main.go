@@ -2,9 +2,11 @@ package main
 
 import (
 	"log"
+	"net/http"
 
 	"project_sem/config"
 	"project_sem/database"
+	"project_sem/server"
 )
 
 func main() {
@@ -30,5 +32,10 @@ func run() error {
 
 	log.Println("Database schema initialized")
 
-	return nil
+	router := server.New()
+
+	addr := ":" + cfg.AppPort
+	log.Printf("HTTP server listening on %s", addr)
+
+	return http.ListenAndServe(addr, router)
 }

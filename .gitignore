@@ -1,0 +1,14 @@
+# Build artifacts
+/prices-server
+/*.out
+
+# Environment variables and secrets
+.env
+.env.*
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store

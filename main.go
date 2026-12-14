@@ -32,7 +32,7 @@ func run() error {
 
 	log.Println("Database schema initialized")
 
-	router := server.New()
+	router := server.New(db)
 
 	addr := ":" + cfg.AppPort
 	log.Printf("HTTP server listening on %s", addr)

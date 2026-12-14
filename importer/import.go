@@ -2,11 +2,17 @@ package importer
 
 import (
 	"database/sql"
+	"errors"
 	"fmt"
 
 	"project_sem/archive"
 	"project_sem/csvdata"
 	"project_sem/database"
+)
+
+var (
+	ErrInvalidArchive = errors.New("invalid archive")
+	ErrInvalidCSV     = errors.New("invalid CSV")
 )
 
 type Result struct {
@@ -23,12 +29,12 @@ func Import(db *sql.DB, archiveData []byte, archiveType string) (Result, error) 
 
 	csvContent, err := archive.Extract(archiveData, archiveType)
 	if err != nil {
-		return result, fmt.Errorf("extract archive: %w", err)
+		return result, fmt.Errorf("%w: %w", ErrInvalidArchive, err)
 	}
 
 	prices, parseStats, err := csvdata.Parse(csvContent)
 	if err != nil {
-		return result, fmt.Errorf("parse CSV: %w", err)
+		return result, fmt.Errorf("%w: %w", ErrInvalidCSV, err)
 	}
 
 	result.TotalCount = parseStats.TotalCount

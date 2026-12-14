@@ -17,6 +17,9 @@ func New(db *sql.DB) *mux.Router {
 	router.HandleFunc("/api/v0/prices", importPricesHandler(db)).
 		Methods(http.MethodPost)
 
+	router.HandleFunc("/api/v0/prices", exportPricesHandler(db)).
+		Methods(http.MethodGet)
+
 	return router
 }
 

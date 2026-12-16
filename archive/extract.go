@@ -36,7 +36,7 @@ func extractZIP(data []byte) ([]byte, error) {
 	}
 
 	for _, file := range reader.File {
-		if path.Base(file.Name) != "data.csv" || file.FileInfo().IsDir() {
+		if file.FileInfo().IsDir() || !strings.EqualFold(path.Ext(file.Name), ".csv") {
 			continue
 		}
 
@@ -74,7 +74,7 @@ func extractTAR(data []byte) ([]byte, error) {
 		}
 
 		if header.Typeflag != tar.TypeReg ||
-			path.Base(header.Name) != "data.csv" {
+			!strings.EqualFold(path.Ext(header.Name), ".csv") {
 			continue
 		}
 

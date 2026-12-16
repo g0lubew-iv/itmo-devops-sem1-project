@@ -2,17 +2,17 @@
 
 set -euo pipefail
 
-SERVER_IP="84.252.129.93"
-SSH_USER="ubuntu"
+SERVER_IP="${SERVER_IP:-84.252.129.93}"
+SSH_USER="${SSH_USER:-ubuntu}"
 SSH_KEY="${SSH_KEY:-$HOME/.ssh/practicum/private}"
 
-IMAGE_NAME="oneeyedjohn/prices-api:latest"
+IMAGE_NAME="${IMAGE_NAME:-oneeyedjohn/prices-api:latest}"
 
 DB_NAME="project-sem-1"
 DB_USER="validator"
 DB_PASSWORD="${DB_PASSWORD:-val1dat0r}"
 
-API_PORT="8080"
+API_PORT="${API_PORT:-8080}"
 
 echo "Starting deployment..."
 echo "Server: ${SSH_USER}@${SERVER_IP}"
@@ -33,19 +33,22 @@ if ! command -v curl >/dev/null 2>&1; then
     exit 1
 fi
 
+printf -v REMOTE_DB_PASSWORD '%q' "$DB_PASSWORD"
+
 echo "Connecting to remote server..."
 
 ssh -i "$SSH_KEY" \
     -o BatchMode=yes \
     -o ConnectTimeout=10 \
+    -o StrictHostKeyChecking=accept-new \
     "$SSH_USER@$SERVER_IP" \
-    "DB_PASSWORD=$(printf '%q' "$DB_PASSWORD") bash -s" <<'REMOTE'
+    "DB_PASSWORD=${REMOTE_DB_PASSWORD} bash -s" <<'REMOTE'
 
 set -euo pipefail
 
 DB_NAME="project-sem-1"
 DB_USER="validator"
-IMAGE_NAME="oneeyedjohn/prices-api:latest"
+IMAGE_NAME="${IMAGE_NAME:-oneeyedjohn/prices-api:latest}"
 
 echo "Preparing Docker network..."
 

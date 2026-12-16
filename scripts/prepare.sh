@@ -1,10 +1,11 @@
+
 #!/bin/bash
 
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-IMAGE_NAME="prices-api"
+IMAGE_NAME="oneeyedjohn/prices-api"
 IMAGE_TAG="latest"
 
 echo "Preparing project..."
@@ -22,8 +23,10 @@ fi
 
 echo "Building Docker image: ${IMAGE_NAME}:${IMAGE_TAG}"
 
-docker build \
-    -t "${IMAGE_NAME}:${IMAGE_TAG}" \
-    "$PROJECT_DIR"
+docker build -t "${IMAGE_NAME}:${IMAGE_TAG}" "$PROJECT_DIR"
 
-echo "Docker image successfully built."
+echo "Pushing Docker image to Docker Hub..."
+
+docker push "${IMAGE_NAME}:${IMAGE_TAG}"
+
+echo "Docker image successfully built and published."

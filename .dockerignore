@@ -1,0 +1,16 @@
+.git
+.github
+.idea
+.vscode
+
+*.zip
+*.tar
+*.log
+
+test_data.csv
+test_data.zip
+test_data.tar
+response.zip
+
+README.md
+scripts/

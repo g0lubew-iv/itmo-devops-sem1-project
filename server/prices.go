@@ -36,16 +36,53 @@ func importPricesHandler(db *sql.DB) http.HandlerFunc {
 
 		r.Body = http.MaxBytesReader(w, r.Body, maxArchiveSize)
 
-		archiveData, err := io.ReadAll(r.Body)
-		if err != nil {
-			var maxBytesError *http.MaxBytesError
-			if errors.As(err, &maxBytesError) {
-				writeError(w, http.StatusRequestEntityTooLarge, "archive is too large")
+		var archiveData []byte
+
+		if strings.HasPrefix(
+			strings.ToLower(r.Header.Get("Content-Type")),
+			"multipart/form-data",
+		) {
+			file, _, err := r.FormFile("file")
+			if err != nil {
+				var maxBytesError *http.MaxBytesError
+				if errors.As(err, &maxBytesError) {
+					writeError(w, http.StatusRequestEntityTooLarge, "archive is too large")
+					return
+				}
+
+				writeError(w, http.StatusBadRequest, "missing or invalid file field")
 				return
 			}
+			defer file.Close()
 
-			writeError(w, http.StatusBadRequest, "failed to read request body")
-			return
+			if r.MultipartForm != nil {
+				defer r.MultipartForm.RemoveAll()
+			}
+
+			archiveData, err = io.ReadAll(file)
+			if err != nil {
+				var maxBytesError *http.MaxBytesError
+				if errors.As(err, &maxBytesError) {
+					writeError(w, http.StatusRequestEntityTooLarge, "archive is too large")
+					return
+				}
+
+				writeError(w, http.StatusBadRequest, "failed to read uploaded file")
+				return
+			}
+		} else {
+			var err error
+			archiveData, err = io.ReadAll(r.Body)
+			if err != nil {
+				var maxBytesError *http.MaxBytesError
+				if errors.As(err, &maxBytesError) {
+					writeError(w, http.StatusRequestEntityTooLarge, "archive is too large")
+					return
+				}
+
+				writeError(w, http.StatusBadRequest, "failed to read request body")
+				return
+			}
 		}
 
 		result, err := importer.Import(db, archiveData, archiveType)

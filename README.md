@@ -33,8 +33,8 @@ HTTP-сервер по умолчанию запускается на порту
 ### 1. Клонирование проекта
 
 ```bash
-git clone https://github.com/g0lubew-iv/itmo-devops-sem1-project
-cd itmo-devops-sem1-project
+git clone https://github.com/g0lubew-iv/itmo-devops-sem1-project-template
+cd itmo-devops-sem1-project-template
 ```
 
 ### 2. Запуск PostgreSQL
